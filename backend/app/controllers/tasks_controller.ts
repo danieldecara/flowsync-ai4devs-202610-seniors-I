@@ -173,4 +173,35 @@ export default class TasksController {
     response.status(201)
     return serialize(TaskTransformer.transform(task))
   }
+
+  /**
+   * Borrar es definitivo: no hay papelera ni histórico. Cualquiera con sesión
+   * borra cualquier tarea, sea o no la responsable, igual que con el estado y
+   * la fecha. La confirmación previa es cosa de la interfaz, no de la API.
+   */
+  @ApiOperation({
+    summary: 'Borrar una tarea',
+    description:
+      'Elimina la tarea de forma irreversible. Cualquier cuenta con sesión puede borrar cualquier tarea, sea o no la responsable.',
+  })
+  @ApiResponse({
+    status: 204,
+    description: 'La tarea ya no existe. La respuesta no lleva cuerpo.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Falta el token o no es válido. No se borra ninguna tarea.',
+    type: () => ErrorResponse,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'No existe ninguna tarea con ese identificador.',
+    type: () => ErrorResponse,
+  })
+  async destroy({ params, response }: HttpContext) {
+    const task = await Task.findOrFail(params.id)
+    await task.delete()
+
+    return response.noContent()
+  }
 }
