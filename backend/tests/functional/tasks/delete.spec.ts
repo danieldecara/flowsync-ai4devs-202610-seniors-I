@@ -61,6 +61,18 @@ test.group('Tasks | borrado', (group) => {
     respuesta.assertStatus(404)
   })
 
+  test('un identificador que no es un entero no borra nada', async ({ client, assert }) => {
+    const { user, token } = await cuenta(client, 'ada@example.com')
+    const tarea = await tareaDe(user)
+
+    const respuesta = await client
+      .delete(`/api/v1/tasks/${tarea.id}.0`)
+      .header('Authorization', `Bearer ${token}`)
+
+    respuesta.assertStatus(404)
+    assert.isNotNull(await Task.find(tarea.id))
+  })
+
   test('borrar sin sesión responde 401 y la tarea sigue ahí', async ({ client, assert }) => {
     const { user } = await cuenta(client, 'ada@example.com')
     const tarea = await tareaDe(user)
